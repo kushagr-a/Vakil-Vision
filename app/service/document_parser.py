@@ -1,6 +1,7 @@
 import os
 from PyPDF2 import PdfReader
 
+# Extract text from a text file.
 def extract_text_from_text(file_path: str) -> str:
     """
     Extracts text from a text file.
@@ -18,6 +19,8 @@ def extract_text_from_text(file_path: str) -> str:
         print(f"Error extracting text from text file: {e}")
         raise e
 
+
+# Extract text from a PDF file.
 def extract_text_from_pdf(pdf_path: str) -> str:
     """
     Extracts text from a PDF file.
@@ -39,6 +42,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
 
 
 
+# Extract text from a file.
 def extract_text(file_path: str) -> str:
     """
     Extracts text from a file.
