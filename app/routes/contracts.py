@@ -5,6 +5,7 @@ import uuid
 from service.document_parser import extract_text
 from models import Contract
 from database import contracts_collection
+import traceback
 
 contracts_router = APIRouter(
     prefix="/contracts",
@@ -60,6 +61,10 @@ async def upload_contract(file: UploadFile = File(...)):
         # IMPORTANT: No await because MongoClient is synchronous
         result = contracts_collection.insert_one(doc)
 
+        print("Inserted ID:", result.inserted_id)
+
+        check_inserted_data()
+
         contract_id = str(result.inserted_id)
 
         contract_data.id = contract_id
@@ -74,9 +79,10 @@ async def upload_contract(file: UploadFile = File(...)):
         raise
 
     except Exception as e:
-        print(f"Error uploading contract: {repr(e)}")
+        
 
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
-            detail=f"Error uploading contract: {str(e)}"
+            detail=str(e)
         )
