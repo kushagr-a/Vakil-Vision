@@ -75,9 +75,36 @@ async def upload_contract(file: UploadFile = File(...)):
         raise
 
     except Exception as e:
-        
+
+        print(f"Error uploading contract: {e}")
 
         traceback.print_exc()
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+@contracts_router.get("/listAllContracts")
+async def list_all_contracts():
+    """
+    List all contracts in the database.
+    """
+
+    try:
+        contracts = []
+        for doc in contracts_collection.find({}, {"text_content": 0}):  # Exclude text_content for listing
+            doc["text_content"] = ""
+            contract = Contract(**doc)
+            contract.id = str(doc["_id"])
+            contracts.append(contract.model_dump(exclude={"text_content"}))
+
+        return {"contracts": contracts}
+    except Exception as e:
+
+        print(f"Error listing contracts: {e}")
+
+        traceback.print_exc() # Print the full traceback for debugging
         raise HTTPException(
             status_code=500,
             detail=str(e)
