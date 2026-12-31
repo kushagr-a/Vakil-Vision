@@ -13,7 +13,7 @@ contracts_router = APIRouter(
     tags=["Contracts"],
 )
 
-
+ 
 
 @contracts_router.post("/upload")
 async def upload_contract(file: UploadFile = File(...)):
