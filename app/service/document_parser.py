@@ -1,8 +1,16 @@
 import os
+from typing import TypedDict
 from PyPDF2 import PdfReader
 
+
+class ExtractedDocument(TypedDict):
+    text: str
+    page_count: str
+    word_count: str
+
+
 # Extract text from a text file.
-def extract_text_from_text(file_path: str) -> str:
+def extract_text_from_text(file_path: str) -> ExtractedDocument:
     """
     Extracts text from a text file.
 
@@ -21,7 +29,7 @@ def extract_text_from_text(file_path: str) -> str:
 
 
 # Extract text from a PDF file.
-def extract_text_from_pdf(pdf_path: str) -> str:
+def extract_text_from_pdf(pdf_path: str) -> ExtractedDocument:
     """
     Extracts text from a PDF file.
 
@@ -34,7 +42,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
         reader = PdfReader(pdf_path)
         text = ""
         for page in reader.pages:
-            text += page.extract_text() + "\n"
+            text += (page.extract_text() or "") + "\n"
         return {"text": text.strip(), "page_count": str(len(reader.pages)), "word_count": str(len(text.split()))}
     except Exception as e:
         print(f"Error extracting text from PDF file: {e}")
@@ -43,7 +51,7 @@ def extract_text_from_pdf(pdf_path: str) -> str:
 
 
 # Extract text from a file.
-def extract_text(file_path: str) -> str:
+def extract_text(file_path: str) -> ExtractedDocument:
     """
     Extracts text from a file.
 

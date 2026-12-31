@@ -12,66 +12,71 @@ contracts_router = APIRouter(
 )
 
 
+
 @contracts_router.post("/upload")
 async def upload_contract(file: UploadFile = File(...)):
     try:
-        """
-        Endpoint to upload a contract (PDF or TXT) for analysis.
-        """
-        # Logic to handle contract upload goes here
-        ext = os.path.splitext(file.filename)[1].lower() # Get the file extension and convert it to lowercase
+        ext = os.path.splitext(file.filename)[1].lower()
+
         if ext not in ALLOWED_EXTENSIONS:
             raise HTTPException(
-                status_code=400, 
+                status_code=400,
                 detail=f"Invalid file type. Only {ALLOWED_EXTENSIONS} are allowed."
             )
 
         content = await file.read()
 
-        size = len(content) / (1024 * 1024)  # Size in MB
-        if size > MAX_FILE_SIZE_MB:  # Limit file size to MAX_FILE_SIZE_MB MB
+        size = len(content) / (1024 * 1024)
+
+        if size > MAX_FILE_SIZE_MB:
             raise HTTPException(
                 status_code=400,
-                detail=f"File size exceeds the maximum allowed size of {MAX_FILE_SIZE_MB} MB."
+                detail=f"File size exceeds {MAX_FILE_SIZE_MB} MB."
             )
 
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)  # Ensure the directory exists
+        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-        unique_name = f"{uuid.uuid4().hex}{ext}"  # Generate a unique filename
-
+        unique_name = f"{uuid.uuid4().hex}{ext}"
         file_path = os.path.join(UPLOAD_FOLDER, unique_name)
 
         with open(file_path, "wb") as f:
             f.write(content)
 
-        # Extract text from the uploaded file
+        # Extract text
         parsed_text = extract_text(file_path)
 
-        # create a contract data
+        # Create contract object
         contract_data = Contract(
-            filename=file.filename,
+            filename=unique_name,
             original_filename=file.filename,
-            text_content=parsed_text,
-            page_count=int(parsed_text["page_count"]) if isinstance(parsed_text, dict) else len(parsed_text.splitlines()),
-            word_count=int(parsed_text["word_count"]) if isinstance(parsed_text, dict) else len(parsed_text.split()),
+            text_content=parsed_text["text"],
+            page_count=int(parsed_text["page_count"]),
+            word_count=int(parsed_text["word_count"])
         )
 
-        doc = contract_data.model_dump()  # Ensure the model is properly initialized
+        # Convert Pydantic model into dictionary
+        doc = contract_data.model_dump(exclude={"id"})
 
-        result = await contracts_collection.insert_one(doc)  # Insert the contract data into the database
-        contract_id = str(result.inserted_id)  # Get the inserted document's ID
+        # IMPORTANT: No await because MongoClient is synchronous
+        result = contracts_collection.insert_one(doc)
 
+        contract_id = str(result.inserted_id)
+
+        contract_data.id = contract_id
 
         return {
             "message": "Contract uploaded successfully.",
             "contract": contract_data.model_dump(),
-            "contract_id": contract_id,
+            "contract_id": contract_id
         }
 
+    except HTTPException:
+        raise
+
     except Exception as e:
-        print(f"Error uploading contract: {e}")
+        print(f"Error uploading contract: {repr(e)}")
 
         raise HTTPException(
-            status_code=500, 
-            detail="Error uploading contract."
-            )
+            status_code=500,
+            detail=f"Error uploading contract: {str(e)}"
+        )

@@ -10,4 +10,4 @@ ALLOWED_EXTENSIONS = [".pdf", ".txt"]  # Allowed file extensions for contract up
 
 MAX_FILE_SIZE_MB = 10  # Maximum file size in MB for contract uploads
 
-UPLOAD_FOLDER = "uploaded_contracts"  # Folder to store uploaded contracts
+UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "uploaded_contracts")
