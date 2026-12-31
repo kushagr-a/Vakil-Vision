@@ -112,7 +112,6 @@ async def list_all_contracts():
         )
 
 
-
 # Get a contract by its ID using query
 @contracts_router.get("/GetContractById")
 async def get_contract_by_id(contract_id: str):
