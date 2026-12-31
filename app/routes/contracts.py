@@ -61,10 +61,6 @@ async def upload_contract(file: UploadFile = File(...)):
         # IMPORTANT: No await because MongoClient is synchronous
         result = contracts_collection.insert_one(doc)
 
-        print("Inserted ID:", result.inserted_id)
-
-        check_inserted_data()
-
         contract_id = str(result.inserted_id)
 
         contract_data.id = contract_id
