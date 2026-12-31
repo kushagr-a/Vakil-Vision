@@ -1,3 +1,4 @@
+from bson import ObjectId
 from fastapi import APIRouter, HTTPException, UploadFile, File
 import os
 from config import ALLOWED_EXTENSIONS, MAX_FILE_SIZE_MB, UPLOAD_FOLDER
@@ -105,6 +106,42 @@ async def list_all_contracts():
         print(f"Error listing contracts: {e}")
 
         traceback.print_exc() # Print the full traceback for debugging
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
+
+
+
+# Get a contract by its ID using query
+@contracts_router.get("/GetContractById")
+async def get_contract_by_id(contract_id: str):
+    """
+    Get a contract by its MongoDB ObjectId (e.g., 6b365f40e7227db8bc55e310).
+    """
+    try:
+        # 1. Check if the string is a valid 24-character MongoDB ObjectId
+        if not ObjectId.is_valid(contract_id):
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid MongoDB ObjectId format: {contract_id}"
+            )
+
+        # 2. Pass contract_id directly to ObjectId() without keyword arguments
+        doc = contracts_collection.find_one({"_id": ObjectId(contract_id)})
+
+        if not doc:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Contract with ID {contract_id} not found."
+            )
+
+        # 3. Convert _id to a string so FastAPI can serialize the response to JSON
+        doc["id"] = str(doc.pop("_id"))
+        return doc
+    except Exception as e:
+        print(f"Error getting contract by ID: {e}")
+        traceback.print_exc()
         raise HTTPException(
             status_code=500,
             detail=str(e)
