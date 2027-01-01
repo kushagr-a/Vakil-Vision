@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from database import init_db
 from routes.contracts import contracts_router
+from routes.analysis import analysis_router
 
 app = FastAPI(
     title="Vakeel Contracts API",
@@ -16,6 +17,7 @@ async def startup_event():
     init_db()  # Initialize the database and create indexes if needed
 
 app.include_router(contracts_router)
+app.include_router(analysis_router)
 
 @app.get("/")
 async def root():
